@@ -1,0 +1,44 @@
+{
+  "projects": [
+    {
+      "name": "Customer Help Center",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Published the first draft of the account setup guide.",
+      "priority": "High",
+      "summary": "Help customers find answers faster. Contributors can review guides and suggest missing topics."
+    },
+    {
+      "name": "Mobile Checkout Refresh",
+      "owner": "Daniel Okafor",
+      "status": "At risk",
+      "recentActivity": "Accessibility testing uncovered issues in the payment form.",
+      "priority": "High",
+      "summary": "Make mobile purchases simpler and more accessible. Help test the payment flow or document usability issues."
+    },
+    {
+      "name": "Team Onboarding Toolkit",
+      "owner": "Sofia Patel",
+      "status": "On track",
+      "recentActivity": "Added a checklist for new team members and their buddies.",
+      "priority": "Medium",
+      "summary": "Give new teammates a clearer start. Contributors can improve the checklist and share useful resources."
+    },
+    {
+      "name": "Usage Insights Dashboard",
+      "owner": "Alex Rivera",
+      "status": "Blocked",
+      "recentActivity": "Dashboard work is waiting for approval of the analytics data source.",
+      "priority": "Medium",
+      "summary": "Show the team how customers use key features. Help define useful metrics while data access is arranged."
+    },
+    {
+      "name": "Release Notes Archive",
+      "owner": "Nora Ahmed",
+      "status": "Complete",
+      "recentActivity": "Published the searchable archive and handed it over to support.",
+      "priority": "Low",
+      "summary": "Keep product updates easy to find. Contributors can check older entries for accuracy and broken links."
+    }
+  ]
+}

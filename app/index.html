@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" class="dashboard">
+    <header class="page-header">
+      <div class="page-header__copy">
+        <p class="eyebrow">Team workspace</p>
+        <h1>Project Pulse</h1>
+        <p class="page-header__description">A shared view of the work moving our team forward.</p>
+      </div>
+    </header>
+
+    <section class="overview" aria-labelledby="overview-title">
+      <div class="overview__copy">
+        <h2 id="overview-title">The big picture</h2>
+        <p class="overview__description">Explore current projects, see where help is needed, and find a way to contribute.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="projects-title">
+      <div class="section-heading">
+        <h2 id="projects-title" tabindex="-1">Projects</h2>
+        <p class="section-heading__note">Status, priorities, and recent activity at a glance.</p>
+      </div>
+      <p id="project-status" class="sr-only" role="status" aria-live="polite"></p>
+      <div id="project-state" hidden></div>
+      <ul id="project-grid" class="project-grid" role="list" hidden></ul>
+      <noscript>
+        <div class="state state--error">
+          <h3 class="state__title">JavaScript is required</h3>
+          <p class="state__message">Enable JavaScript to load the project dashboard.</p>
+        </div>
+      </noscript>
+    </section>
+  </main>
+
+  <script>
+    const state = document.getElementById("project-state");
+    const grid = document.getElementById("project-grid");
+    const liveStatus = document.getElementById("project-status");
+    const requiredFields = ["name", "owner", "status", "recentActivity", "priority", "summary"];
+    const statusClasses = new Map([
+      ["on track", "badge--status-on-track"],
+      ["at risk", "badge--status-at-risk"],
+      ["blocked", "badge--status-blocked"],
+      ["complete", "badge--status-complete"]
+    ]);
+    const priorityClasses = new Map([
+      ["high", "badge--priority-high"],
+      ["medium", "badge--priority-medium"],
+      ["low", "badge--priority-low"]
+    ]);
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function badge(value, classes) {
+      const node = element("span", "badge", value);
+      const modifier = classes.get(value.trim().toLowerCase());
+      if (modifier) node.classList.add(modifier);
+      return node;
+    }
+
+    function metaRow(label, value, isPriority) {
+      const row = element("div", "project-card__meta-row");
+      const description = element("dd");
+      if (isPriority) {
+        description.append(badge(value, priorityClasses));
+      } else {
+        description.textContent = value;
+      }
+      row.append(element("dt", "", label), description);
+      return row;
+    }
+
+    function projectCard(project) {
+      const item = element("li");
+      const card = element("article", "project-card");
+      const top = element("div", "project-card__top");
+      top.append(
+        element("h3", "project-card__title", project.name),
+        badge(project.status, statusClasses)
+      );
+      const meta = element("dl", "project-card__meta");
+      meta.append(
+        metaRow("Owner", project.owner, false),
+        metaRow("Recent activity", project.recentActivity, false),
+        metaRow("Priority", project.priority, true)
+      );
+      card.append(top, element("p", "project-card__summary", project.summary), meta);
+      item.append(card);
+      return item;
+    }
+
+    function showState(kind, title, message, canRetry) {
+      grid.hidden = true;
+      grid.replaceChildren();
+      state.className = "state state--" + kind;
+      state.replaceChildren(
+        element("h3", "state__title", title),
+        element("p", "state__message", message)
+      );
+      if (canRetry) {
+        const retry = element("button", "state__action", "Try again");
+        retry.type = "button";
+        retry.addEventListener("click", () => {
+          document.getElementById("projects-title").focus();
+          loadProjects();
+        });
+        state.append(retry);
+      }
+      state.hidden = false;
+      liveStatus.textContent = title + ". " + message;
+    }
+
+    async function loadProjects() {
+      showState("loading", "Loading projects", "Please wait while we load the latest project data.", false);
+      try {
+        const response = await fetch("project-data.json");
+        if (!response.ok) throw new Error("fetch");
+        let data;
+        try {
+          data = await response.json();
+        } catch {
+          throw new Error("invalid");
+        }
+        if (!data || !Array.isArray(data.projects) || !data.projects.every(project =>
+          project && typeof project === "object" && requiredFields.every(field =>
+            typeof project[field] === "string" && project[field].trim() !== ""
+          )
+        )) {
+          throw new Error("invalid");
+        }
+        if (data.projects.length === 0) {
+          showState("empty", "No projects yet", "Projects will appear here when they are added.", false);
+          return;
+        }
+        const cards = data.projects.map(projectCard);
+        grid.replaceChildren(...cards);
+        state.hidden = true;
+        grid.hidden = false;
+        liveStatus.textContent = data.projects.length + (data.projects.length === 1 ? " project loaded." : " projects loaded.");
+      } catch (error) {
+        const message = error.message === "invalid"
+          ? "The project data is malformed or missing required fields. Check project-data.json and try again."
+          : "Could not load project-data.json. Run the dashboard through the local HTTP server and try again.";
+        showState("error", "Unable to load projects", message, true);
+      }
+    }
+
+    loadProjects();
+  </script>
+</body>
+</html>
